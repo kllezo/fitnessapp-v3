@@ -438,6 +438,15 @@ const state = {
     dislikedFoods: [],
     todaySwaps: {},
     loggedPlanMeals: {},
+    // V3 Extensions
+    loggedSteps: 8420,
+    targetSteps: 10000,
+    distanceKm: 6.1,
+    floorsClimbed: 12,
+    walkingCalories: 312,
+    gymCalories: 350,
+    activityCalories: 120,
+    totalBurnTarget: 700
   },
 
   recovery: {
@@ -1715,6 +1724,7 @@ function signupNext() {
     state.auth.user = newUser;
     state.auth.users.push(newUser);
     state.auth.loggedIn = true;
+    initializeIdentityRankSystem();
     
     // Sync onboarding properties
     state.onboarding.goals = tempSignupData.goals.length > 0 ? [...tempSignupData.goals] : ['strength'];
@@ -1795,6 +1805,7 @@ function handleLogin() {
   
   state.auth.user = foundUser;
   state.auth.loggedIn = true;
+  initializeIdentityRankSystem();
   state.onboarding.age = foundUser.age;
   
   playSound('done');
@@ -2369,9 +2380,9 @@ function recalcBMI() {
 
 function getObSequence() {
   if (state.onboarding.gymEnv === 'home') {
-    return [0, 1, 2, 6, 3, 4, 5, 7, 8];
+    return [0, 1, 2, 6, 3, 4, 5, 7, 8, 9];
   }
-  return [0, 1, 2, 3, 4, 5, 7, 8];
+  return [0, 1, 2, 3, 4, 5, 7, 8, 9];
 }
 
 function updateObProgress() {
@@ -2452,6 +2463,59 @@ function updateObProgress() {
     }
   }
 
+  // Step 9: Calibration Results & Theme Selector
+  if (state.onboarding.step === 9) {
+    const height = parseFloat(state.onboarding.height) || 170;
+    const weight = parseFloat(state.onboarding.weight) || 70;
+    const bmi = weight / ((height / 100) * (height / 100));
+    
+    let bmiCat = 'Normal';
+    if (bmi < 18.5) bmiCat = 'Underweight';
+    else if (bmi >= 25 && bmi < 30) bmiCat = 'Overweight';
+    else if (bmi >= 30) bmiCat = 'Obese';
+    
+    const age = parseInt(state.onboarding.age) || 21;
+    const gender = state.onboarding.gender || 'male';
+    const activityLevel = state.onboarding.activityLevel || 'active';
+    const goalBodyType = state.onboarding.goalBodyType || 'athletic';
+    const bodyType = state.onboarding.bodyType || 'average';
+    const budget = state.onboarding.budget || 'low';
+    
+    const bmr = intelligenceEngine.calculateBMR(gender, weight, height, age);
+    const maintenance = intelligenceEngine.calculateMaintenance(bmr, activityLevel);
+    const targetCal = intelligenceEngine.calculateTargetCalories(maintenance, goalBodyType);
+    const targetProt = intelligenceEngine.calculateProteinGoal(weight, bodyType, goalBodyType, budget);
+
+    // Compute baseline DR
+    const exp = state.onboarding.experience || 'beginner';
+    let baselineDR = 600;
+    if (exp === 'returning') baselineDR = 1000;
+    else if (exp === 'experienced') baselineDR = 1400;
+    
+    const freq = state.onboarding.trainingDays || 4;
+    if (freq >= 5) baselineDR += 100;
+    
+    const sleep = state.onboarding.sleepHours || 7;
+    if (sleep >= 8) baselineDR += 50;
+    
+    const habit = state.onboarding.eatingHabit || 'normal';
+    if (habit === 'normal') baselineDR += 50;
+    
+    const rankInfo = getRankDetails(baselineDR);
+
+    const bmiEl = el('ob-res-bmi'); if (bmiEl) bmiEl.textContent = `${bmi.toFixed(1)} (${bmiCat})`;
+    const bmrEl = el('ob-res-bmr'); if (bmrEl) bmrEl.textContent = `${Math.round(bmr)} kcal`;
+    const calEl = el('ob-res-cal'); if (calEl) calEl.textContent = `${Math.round(targetCal)} kcal`;
+    const protEl = el('ob-res-prot'); if (protEl) protEl.textContent = `${Math.round(targetProt)}g`;
+    const drEl = el('ob-res-dr'); if (drEl) drEl.textContent = `${baselineDR} DR (${rankInfo.badge})`;
+
+    // Select theme cards highlight
+    const selTheme = state.onboarding.selectedTheme || 'deep-indigo';
+    document.querySelectorAll('.ob-theme-card').forEach(card => {
+      card.classList.toggle('selected', card.dataset.theme === selTheme);
+    });
+  }
+
   const nextBtn = el('ob-next-btn');
   const backBtn = el('ob-back-btn');
   backBtn.style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
@@ -2489,11 +2553,53 @@ function obBack() {
 }
 
 function finishOnboarding() {
+  // Compute baseline DR
+  const exp = state.onboarding.experience || 'beginner';
+  let baselineDR = 600;
+  if (exp === 'returning') baselineDR = 1000;
+  else if (exp === 'experienced') baselineDR = 1400;
+  
+  const freq = state.onboarding.trainingDays || 4;
+  if (freq >= 5) baselineDR += 100;
+  
+  const sleep = state.onboarding.sleepHours || 7;
+  if (sleep >= 8) baselineDR += 50;
+  
+  const habit = state.onboarding.eatingHabit || 'normal';
+  if (habit === 'normal') baselineDR += 50;
+  
+  if (state.auth.user) {
+    state.auth.user.dr = baselineDR;
+    
+    // Generate initial history for line chart
+    state.auth.user.historyDR = [];
+    const base = baselineDR - 150;
+    for (let i = 30; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      const dayOffset = 30 - i;
+      const noise = Math.sin(dayOffset / 3) * 45 + (dayOffset * 5) + (Math.random() * 15);
+      state.auth.user.historyDR.push({
+        date: fmtDateKey(date),
+        dr: Math.min(5000, Math.max(0, Math.round(base + noise)))
+      });
+    }
+    state.auth.user.dr = baselineDR; // keep baseline
+  }
+
   recalculateSmartProtein();
   buildWorkoutSplit();
   buildFakeHistory();
   playSound('done');
-  navigateTo('screen-vision');
+  
+  // Save global theme setting
+  if (state.onboarding.selectedTheme && state.auth.user) {
+    state.auth.user.selectedTheme = state.onboarding.selectedTheme;
+  }
+  
+  initializeIdentityRankSystem();
+  saveToStorage();
+  navigateTo('screen-dashboard');
 }
 
 function recalculateSmartProtein() {
@@ -2948,31 +3054,36 @@ function computeReadiness() {
     state.workout.adapted = true;
   }
   
+  adjustDR(3, 'Recovery Check-in Survey');
+  if (state.checkIn.answers.sleep) {
+    const sleepScore = +state.checkIn.answers.sleep;
+    if (sleepScore >= 4) {
+      adjustDR(10, 'Sleep Goal Hitting');
+    } else if (sleepScore <= 2) {
+      adjustDR(-10, 'Missed Sleep Target');
+    }
+  }
+  
   updateAuraGuidanceUI();
 }
 
 function applyRecoveryTheme(readiness) {
+  // Let the user theme dominate the accent colors if set
+  if (state.auth.user && state.auth.user.selectedTheme) {
+    applyTheme(state.auth.user.selectedTheme);
+  }
+  
   const root = document.documentElement;
   if (!readiness) readiness = 78;
   const isLight = document.body.classList.contains('light-theme');
+  
+  // Adapt body backgrounds to match readiness status
   if (readiness >= 80) {
-    // High Readiness - Bright premium violet
-    root.style.setProperty('--accent', '#8b5cf6');
-    root.style.setProperty('--accent-glow', 'rgba(139,92,246,0.3)');
-    root.style.setProperty('--accent-dim', 'rgba(139,92,246,0.15)');
     root.style.setProperty('--bg', isLight ? '#f4f4f7' : '#060608');
   } else if (readiness >= 50) {
-    // Recovery Mode - Calming Mint
-    root.style.setProperty('--accent', '#10b981');
-    root.style.setProperty('--accent-glow', 'rgba(16,185,129,0.3)');
-    root.style.setProperty('--accent-dim', 'rgba(16,185,129,0.15)');
     root.style.setProperty('--bg', isLight ? '#f0fdf4' : '#050806');
   } else {
-    // Overstressed - Muted desaturated / soft crimson theme
-    root.style.setProperty('--accent', '#f43f5e');
-    root.style.setProperty('--accent-glow', 'rgba(244,63,94,0.3)');
-    root.style.setProperty('--accent-dim', 'rgba(244,63,94,0.15)');
-    root.style.setProperty('--bg', isLight ? '#fff1f2' : '#0b0607');
+    root.style.setProperty('--bg', isLight ? '#fef2f2' : '#0a0505');
   }
 }
 
@@ -3038,18 +3149,128 @@ function updateAuraGuidanceUI() {
   }
 }
 
+function getDR(userObj) {
+  if (!userObj) return 1000;
+  if (userObj.dr !== undefined && userObj.dr !== null) {
+    return userObj.dr;
+  }
+  const score = userObj.disciplineScore || 75;
+  return Math.round(((score - 45) / 55) * 3500 + 300);
+}
+
+function getWeeklyDRChange(userObj, isSelf) {
+  if (isSelf) {
+    const changes = (state.auth.user ? state.auth.user.recentDRChanges : null) || [];
+    const sum = changes.reduce((acc, c) => acc + c.delta, 0);
+    return sum >= 0 ? `+${sum}` : `${sum}`;
+  } else {
+    const score = (userObj ? userObj.disciplineScore : 80) || 80;
+    const change = Math.round((score - 50) * 1.5 + (Math.sin(Date.now() / 10000) * 10));
+    return change >= 0 ? `+${change}` : `${change}`;
+  }
+}
+
+function getDailyBurnInfo() {
+  const n = state.nutrition;
+  const walking = n.walkingCalories || 0;
+  const gym = n.gymCalories || 0;
+  const activity = n.activityCalories || 0;
+  const total = walking + gym + activity;
+  const target = n.totalBurnTarget || 700;
+  const pct = Math.min(100, Math.max(0, (total / target) * 100));
+  return { total, target, pct, walking, gym, activity };
+}
+
+function getDailyCoachNote() {
+  const n = state.nutrition;
+  const sync = state.checkIn;
+  const readiness = state.readiness || 50;
+  
+  if (sync.done && sync.answers && sync.answers.sleep <= 2) {
+    return "Sleep is your bottleneck today. Optimize rest.";
+  }
+  if (readiness >= 80) {
+    return "Recovery is high. Push harder today. Reinforce your identity.";
+  }
+  if (n.loggedProt < n.targetProt * 0.5) {
+    return "Protein is lagging behind. Fuel your recovery.";
+  }
+  if (n.loggedWater < n.targetWater * 0.5) {
+    return "Hydration is low. Drink water to power cellular energy.";
+  }
+  return "Consistency is your anchor today. Protect your momentum.";
+}
+
 function onEnterDashboard() {
   el('dashboard-date').textContent = fmtDateDisplay(new Date());
-  animateRing(state.readiness || 0);
-  updateAdviceCard();
+  
+  // 1. Update Dual Rings
+  const user = state.auth.user || { dr: 1000 };
+  const discScore = calculateDisciplineScore() || 85;
+  const discRingFill = el('discipline-ring-fill');
+  if (discRingFill) {
+    const circ = 2 * Math.PI * 42; // 263.89
+    const offset = circ - (circ * (discScore / 100));
+    discRingFill.style.strokeDashoffset = offset;
+  }
+  
+  const steps = state.nutrition.loggedSteps || 0;
+  const stepsTarget = state.nutrition.targetSteps || 10000;
+  const stepsPct = Math.min(100, Math.max(0, (steps / stepsTarget) * 100));
+  const stepsRingFill = el('steps-ring-fill');
+  if (stepsRingFill) {
+    const circ = 2 * Math.PI * 42; // 263.89
+    const offset = circ - (circ * (stepsPct / 100));
+    stepsRingFill.style.strokeDashoffset = offset;
+  }
+  
+  // 2. Update Stats Row
+  const streak = calculateStreak() || 4;
+  const streakEl = el('stat-streak-val');
+  if (streakEl) streakEl.textContent = `${streak} day${streak !== 1 ? 's' : ''}`;
+  
+  const unreadNotifs = (state.notifications || []).filter(n => !n.read).length;
+  const inboxEl = el('stat-inbox-val');
+  if (inboxEl) inboxEl.textContent = `${unreadNotifs} msg${unreadNotifs !== 1 ? 's' : ''}`;
+  
+  const loggedProt = Math.round(state.nutrition.loggedProt || 0);
+  const targetProt = Math.round(state.nutrition.targetProt || 140);
+  const protEl = el('stat-protein-val');
+  if (protEl) protEl.textContent = `${loggedProt}g / ${targetProt}g`;
+
+  // 3. Update Daily Burn Bar
+  const burn = getDailyBurnInfo();
+  const burnTextEl = el('burn-bar-text');
+  if (burnTextEl) burnTextEl.textContent = `${burn.total} / ${burn.target} kcal`;
+  const burnFillEl = el('burn-bar-fill');
+  if (burnFillEl) burnFillEl.style.width = `${burn.pct}%`;
+
+  // 4. Update Today's Mission & Legacy workout card
   updateWorkoutCard();
+
+  // 5. Update AI Coach Note Card
+  const coachNoteTextEl = el('ai-coach-note-text');
+  if (coachNoteTextEl) {
+    coachNoteTextEl.textContent = `"${getDailyCoachNote()}"`;
+  }
+
+  // 6. Update header Rank Badge
+  const rankInfo = getRankDetails(user.dr || 1000);
+  const rankBadgeEl = el('dashboard-rank-badge');
+  if (rankBadgeEl) {
+    rankBadgeEl.textContent = rankInfo.badge;
+    rankBadgeEl.style.color = rankInfo.color;
+    rankBadgeEl.style.borderColor = rankInfo.color;
+    rankBadgeEl.style.background = hexToRgbA(rankInfo.color, 0.15);
+  }
+
   startWhyRotation();
   updateEngineInsights();
-  updateRecoveryStateHeader();
-  updateStreakUI();
-  updateAuraGuidanceUI();
-  calculateDisciplineScore();
-  setTimeout(() => renderDisciplineChart(), 400);
+  
+  // Clean up legacy updates to avoid crashes if elements are gone
+  const recHeader = el('dashboard-recovery-state');
+  if (recHeader) updateRecoveryStateHeader();
+  
   setTimeout(() => renderWeeklyCoachReview(), 200);
   setTimeout(() => renderHabitPatterns(), 300);
   setTimeout(() => renderPRFeed(), 350);
@@ -5108,6 +5329,12 @@ function renderPartnerTabUI() {
   const initials = (partner.avatarInitials || partner.name || 'AK').substring(0, 2).toUpperCase();
   const trend = partner.trend || 'Improving';
   const trendColors = { Improving: 'var(--mint)', Stable: 'var(--violet)', Declining: 'var(--rose)' };
+
+  const userRank = getRankDetails(state.auth.user ? (state.auth.user.dr || 1000) : 1000);
+  const partnerDR = getDR(partner);
+  const partnerRank = getRankDetails(partnerDR);
+  const userChange = getWeeklyDRChange(null, true);
+  const partnerChange = getWeeklyDRChange(partner, false);
   
   container.innerHTML = `
     <div class="active-partner-card" id="active-partner-card" style="background:var(--surface-2); border:1.5px solid rgba(139,92,246,0.25); border-radius:24px; padding:20px; display:flex; flex-direction:column; gap:16px;">
@@ -5123,6 +5350,27 @@ function renderPartnerTabUI() {
         <div style="text-align:right;">
           <div style="font-size:15px; font-weight:900; color:var(--mint);" id="partner-compat">${partner.compatibilityPct || 87}% Compatible</div>
           <div style="font-size:9px; color:var(--text-3); margin-top:2px;">✓ Same Goal · Similar Schedule</div>
+        </div>
+      </div>
+
+      <!-- Identity Rank Comparison -->
+      <div style="background:var(--surface-3); border:1px solid var(--border); border-radius:16px; padding:12px 16px; display:flex; flex-direction:column; gap:8px;">
+        <span style="font-size:9px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:0.06em; display:block;">Identity Rank Comparison</span>
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:6px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:10px; color:var(--text-3);">You</span>
+            <strong style="color:var(--accent); font-size:11px;">${userRank.badge}</strong>
+          </div>
+          <span style="font-weight:700; color:var(--text-1); font-size:11.5px;">${state.auth.user ? (state.auth.user.dr || 1000) : 1000} DR <span style="color:var(--mint); font-weight:500; font-size:10px; margin-left:4px;">${userChange} this week</span></span>
+        </div>
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:10px; color:var(--text-3);">${partner.name}</span>
+            <strong style="color:var(--mint); font-size:11px;">${partnerRank.badge}</strong>
+          </div>
+          <span style="font-weight:700; color:var(--text-1); font-size:11.5px;">${partnerDR} DR <span style="color:var(--mint); font-weight:500; font-size:10px; margin-left:4px;">${partnerChange} this week</span></span>
         </div>
       </div>
 
@@ -5287,34 +5535,38 @@ function renderFriendsUI() {
   // Always make graph section visible and render leaderboard
   if (graphSection) graphSection.classList.remove('hidden');
   if (graphEl) {
-    const userScore = calculateDisciplineScore() || 85;
+    const userDR = state.auth.user ? (state.auth.user.dr || 1000) : 1000;
+    const userRank = getRankDetails(userDR);
     const userStreak = calculateStreak() || 4;
     const userName = (state.auth.user ? state.auth.user.name : 'You');
     const userInitials = userName.substring(0, 2).toUpperCase();
     const comparisonList = [
-      { name: 'You', initials: userInitials, score: userScore, streak: userStreak, isSelf: true }
+      { name: 'You', initials: userInitials, score: userDR, rankBadge: userRank.badge, streak: userStreak, isSelf: true }
     ];
     
     if (friends.length === 0) {
       // Add demo friends for comparison when user has no friends
       comparisonList.push(
-        { name: 'Arjun (Gym)', initials: 'AJ', score: 90, streak: 12, isSelf: false },
-        { name: 'Neha (Spouse)', initials: 'NH', score: 92, streak: 15, isSelf: false },
-        { name: 'Ravi (Buddy)', initials: 'RV', score: 80, streak: 8, isSelf: false }
+        { name: 'Arjun', initials: 'AJ', score: 3200, rankBadge: 'ELITE', streak: 12, isSelf: false },
+        { name: 'Neha', initials: 'NH', score: 2800, rankBadge: 'TITAN', streak: 15, isSelf: false },
+        { name: 'Ravi', initials: 'RV', score: 1650, rankBadge: 'ATHLETE', streak: 8, isSelf: false }
       );
     } else {
       friends.forEach(f => {
+        const fDR = getDR(f);
+        const fRank = getRankDetails(fDR);
         comparisonList.push({
           name: f.name,
           initials: (f.avatarInitials || f.name).substring(0, 2).toUpperCase(),
-          score: f.disciplineScore || 80,
+          score: fDR,
+          rankBadge: fRank.badge,
           streak: f.streak || 0,
           isSelf: false
         });
       });
     }
     
-    // Sort by score descending
+    // Sort by score (DR) descending
     comparisonList.sort((a, b) => b.score - a.score);
 
     const colors = [
@@ -5325,7 +5577,7 @@ function renderFriendsUI() {
     ];
 
     graphEl.innerHTML = comparisonList.map((item, idx) => {
-      const heightPercent = Math.max(20, Math.min(100, item.score)); // cap height
+      const heightPercent = Math.max(20, Math.min(100, (item.score / 5000) * 100)); // scale out of 5000
       const barBg = item.isSelf 
         ? 'linear-gradient(to top, var(--violet), var(--accent))' 
         : colors[idx % colors.length];
@@ -5333,7 +5585,7 @@ function renderFriendsUI() {
       const borderStyle = item.isSelf ? 'border: 1px solid var(--accent);' : 'border: 1px solid var(--border);';
       return `
         <div style="display:flex; flex-direction:column; align-items:center; flex:1; min-width:0; height:100%; justify-content:flex-end;">
-          <span style="font-size:9px; font-weight:800; color:${scoreColor}; margin-bottom:4px;">${item.score}</span>
+          <span style="font-size:8px; font-weight:800; color:${scoreColor}; margin-bottom:4px; text-align:center; line-height:1.2;">${item.rankBadge}<br>${item.score}</span>
           <div style="width:100%; max-width:28px; height:${heightPercent}%; background:${barBg}; ${borderStyle} border-radius:6px 6px 0 0; transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);"></div>
           <span style="font-size:9.5px; font-weight:700; color:var(--text-1); margin-top:6px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%;">${item.name === 'You' ? 'You' : item.initials}</span>
           <span style="font-size:8px; font-weight:700; color:#fb923c; margin-top:1px;">${item.streak}🔥</span>
@@ -5354,6 +5606,8 @@ function renderFriendsUI() {
         ${friends.map(f => {
           const initials = (f.avatarInitials || f.name || 'FR').substring(0, 2).toUpperCase();
           const activeDot = f.active ? `<span style="position:absolute; bottom:0; right:0; width:8px; height:8px; background:var(--mint); border:1.5px solid #000; border-radius:50%;"></span>` : '';
+          const fDR = getDR(f);
+          const fRankInfo = getRankDetails(fDR);
           return `
             <div class="friend-row" data-id="${f.id}" style="display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); border: 1px solid var(--border); padding: 12px 14px; border-radius: 16px; cursor: pointer; transition: all 0.2s ease;">
               <div style="display: flex; align-items: center; gap: 10px;">
@@ -5363,11 +5617,11 @@ function renderFriendsUI() {
                 </div>
                 <div>
                   <p style="font-size: 13px; font-weight: 700; color: var(--text-1); margin: 0;">${f.name}</p>
-                  <p style="font-size: 10px; color: var(--text-3); margin-top: 1px;">Streak: ${f.streak || 0}d · Index: ${f.disciplineScore || 0}</p>
+                  <p style="font-size: 10px; color: var(--text-3); margin-top: 1px;">Streak: ${f.streak || 0}d · Rank: ${fRankInfo.badge}</p>
                 </div>
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 11px; font-weight: 800; color: var(--accent); background: rgba(139,92,246,0.1); padding: 3px 8px; border-radius: 8px;">${f.disciplineScore || 0}</span>
+                <span style="font-size: 11px; font-weight: 800; color: var(--accent); background: rgba(139,92,246,0.1); padding: 3px 8px; border-radius: 8px;">${fDR} DR</span>
                 <span style="font-size: 14px; opacity: 0.5;">›</span>
               </div>
             </div>
@@ -6532,6 +6786,24 @@ function syncMacroUI() {
     }
   }
 
+  // DR Checks
+  if (n.loggedProt >= n.targetProt && !state.proteinGoalHitToday) {
+    state.proteinGoalHitToday = true;
+    adjustDR(10, 'Protein Goal Hit');
+  } else if (n.loggedProt < n.targetProt && state.proteinGoalHitToday) {
+    state.proteinGoalHitToday = false;
+    adjustDR(-8, 'Dropped Below Protein Target');
+  }
+  
+  const waterCompleted = n.loggedWater >= (n.targetWater || 4000);
+  if (waterCompleted && !state.waterGoalHitToday) {
+    state.waterGoalHitToday = true;
+    adjustDR(5, 'Hydration Target Hit');
+  } else if (!waterCompleted && state.waterGoalHitToday) {
+    state.waterGoalHitToday = false;
+    adjustDR(-3, 'Dropped Below Hydration Target');
+  }
+
   updateFuelScore();
 }
 
@@ -6727,6 +6999,13 @@ function calculateDisciplineScore() {
   }
   if (explEl) explEl.textContent = desc;
 
+  const ringFill = el('discipline-ring-fill');
+  if (ringFill) {
+    const circ = 2 * Math.PI * 42; // 263.89
+    const offset = circ - (circ * (finalScore / 100));
+    ringFill.style.strokeDashoffset = offset;
+  }
+
   // Sync with Socials/Squad members list (Praneeth index matches finalScore)
   document.querySelectorAll('.squad-member').forEach(m => {
     const nameEl = m.querySelector('.sm-name');
@@ -6921,6 +7200,12 @@ function showCelebration() {
   if (!overlay) return;
   
   updateCelebrationStats();
+  
+  adjustDR(15, 'Workout Completed');
+  const streak = calculateStreak() || 1;
+  if (streak > 1) {
+    adjustDR(5, 'Workout Streak Bonus');
+  }
   
   spawnParticles();
   overlay.classList.remove('hidden');
@@ -7140,6 +7425,51 @@ function loadFromStorage() {
 // ─── Event Delegation ─────────────────────────────────────────────────────
 document.addEventListener('click', e => {
   const t = e.target;
+
+  // Dual Rings / Analytics clicks
+  const discRing = t.closest('#discipline-ring-btn');
+  if (discRing) {
+    openDisciplineAnalytics();
+    return;
+  }
+
+  const stepsRing = t.closest('#steps-ring-btn');
+  if (stepsRing) {
+    openActivityAnalytics();
+    return;
+  }
+
+  const burnBar = t.closest('#burn-bar-btn');
+  if (burnBar) {
+    openBurnAnalytics();
+    return;
+  }
+
+  const rankBadge = t.closest('#dashboard-rank-badge');
+  if (rankBadge) {
+    openRankDetails();
+    return;
+  }
+
+  const inboxBtn = t.closest('#stat-inbox-btn');
+  if (inboxBtn) {
+    openInbox();
+    return;
+  }
+
+  // Onboarding theme selection click
+  const themeCard = t.closest('.ob-theme-card');
+  if (themeCard) {
+    playSound('tap');
+    const selectedTheme = themeCard.dataset.theme;
+    state.onboarding.selectedTheme = selectedTheme;
+    document.querySelectorAll('#ob-theme-grid .ob-theme-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.theme === selectedTheme);
+    });
+    applyTheme(selectedTheme);
+    saveToStorage();
+    return;
+  }
 
   // Socials sub-tabs click
   const subTabBtn = t.closest('.sub-tab-btn');
@@ -7782,8 +8112,8 @@ document.addEventListener('click', e => {
     if (backdrop) backdrop.classList.add('hidden');
   }
 
-  // Today's workout card → train
-  const twCard = t.closest('.today-workout-card');
+  // Today's workout card / Today's Mission → train
+  const twCard = t.closest('.today-workout-card') || t.closest('.today-mission-card') || t.id === 'mission-start-btn';
   if (twCard) {
     navigateTo('screen-workout');
     playSound('tap');
@@ -9155,6 +9485,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const restored = loadFromStorage();
   if (restored) {
     recalculateSmartProtein();
+    initializeIdentityRankSystem();
     if (state.auth && state.auth.theme === 'light') {
       document.body.classList.add('light-theme');
     }
@@ -9718,3 +10049,709 @@ function openChat(userId) {
   closeInbox();
   openChatWithUser(userId);
 }
+
+// ─── AURA V3 IDENTITY RANK SYSTEM LOGIC ──────────────────────────────────────
+
+function initializeIdentityRankSystem() {
+  if (!state.auth.user) return;
+  
+  // Set baseline DR (Discipline Rating) if missing
+  if (state.auth.user.dr === undefined || state.auth.user.dr === null) {
+    state.auth.user.dr = 1000; // Warrior Rank baseline
+  }
+  
+  if (!state.auth.user.historyDR) {
+    // Generate 30 days of mock DR climb history for graph
+    state.auth.user.historyDR = [];
+    const base = 850;
+    for (let i = 30; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      const dayOffset = 30 - i;
+      const noise = Math.sin(dayOffset / 3) * 45 + (dayOffset * 12) + (Math.random() * 20);
+      state.auth.user.historyDR.push({
+        date: fmtDateKey(date),
+        dr: Math.min(5000, Math.max(0, Math.round(base + noise)))
+      });
+    }
+    // Set current DR to the last one in history
+    state.auth.user.dr = state.auth.user.historyDR[state.auth.user.historyDR.length - 1].dr;
+  }
+  
+  if (!state.auth.user.recentDRChanges) {
+    state.auth.user.recentDRChanges = [
+      { action: 'Workout Completed', delta: 15, date: 'Today' },
+      { action: 'Protein Goal Hit', delta: 10, date: 'Today' },
+      { action: 'Hydration Target Hit', delta: 5, date: 'Yesterday' },
+      { action: 'Steps Target Hitting', delta: 7, date: 'Yesterday' },
+      { action: 'Recovery Survey Done', delta: 3, date: 'Yesterday' }
+    ];
+  }
+  
+  if (state.auth.user.bestStreak === undefined || state.auth.user.bestStreak === null) {
+    state.auth.user.bestStreak = 14;
+  }
+  
+  if (state.auth.user.fastestClimb === undefined || state.auth.user.fastestClimb === null) {
+    state.auth.user.fastestClimb = 'Builder → Titan in 47 Days';
+  }
+  
+  // Apply saved theme if set
+  if (state.auth.user.selectedTheme) {
+    applyTheme(state.auth.user.selectedTheme);
+  } else {
+    applyTheme('deep-indigo');
+  }
+  
+  // Set initial daily flags
+  state.proteinGoalHitToday = (state.nutrition.loggedProt >= state.nutrition.targetProt);
+  state.waterGoalHitToday = (state.nutrition.loggedWater >= (state.nutrition.targetWater || 4000));
+  state.stepsGoalHitToday = (state.nutrition.loggedSteps >= (state.nutrition.targetSteps || 10000));
+}
+
+function getRankDetails(dr) {
+  dr = Math.max(0, dr);
+  if (dr < 200) {
+    return {
+      rank: 'RECRUIT',
+      color: '#94a3b8',
+      badge: 'Recruit',
+      emblem: '👤',
+      cssClass: 'rank-recruit',
+      nextRank: 'INITIATE',
+      nextRankDR: 200,
+      prevRankDR: 0,
+      progress: Math.round((dr / 200) * 100)
+    };
+  } else if (dr < 500) {
+    return {
+      rank: 'INITIATE',
+      color: '#cbd5e1',
+      badge: 'Initiate',
+      emblem: '✦',
+      cssClass: 'rank-initiate',
+      nextRank: 'BUILDER',
+      nextRankDR: 500,
+      prevRankDR: 200,
+      progress: Math.round(((dr - 200) / 300) * 100)
+    };
+  } else if (dr < 900) {
+    return {
+      rank: 'BUILDER',
+      color: '#fb923c',
+      badge: 'Builder',
+      emblem: '🔨',
+      cssClass: 'rank-builder',
+      nextRank: 'WARRIOR',
+      nextRankDR: 900,
+      prevRankDR: 500,
+      progress: Math.round(((dr - 500) / 400) * 100)
+    };
+  } else if (dr < 1400) {
+    return {
+      rank: 'WARRIOR',
+      color: '#ef4444',
+      badge: 'Warrior',
+      emblem: '⚔️',
+      cssClass: 'rank-warrior',
+      nextRank: 'ATHLETE',
+      nextRankDR: 1400,
+      prevRankDR: 900,
+      progress: Math.round(((dr - 900) / 500) * 100)
+    };
+  } else if (dr < 2000) {
+    return {
+      rank: 'ATHLETE',
+      color: '#38bdf8',
+      badge: 'Athlete',
+      emblem: '🏃',
+      cssClass: 'rank-athlete',
+      nextRank: 'TITAN',
+      nextRankDR: 2000,
+      prevRankDR: 1400,
+      progress: Math.round(((dr - 1400) / 600) * 100)
+    };
+  } else if (dr < 2700) {
+    return {
+      rank: 'TITAN',
+      color: '#facc15',
+      badge: 'Titan',
+      emblem: '🔱',
+      cssClass: 'rank-titan',
+      nextRank: 'ELITE',
+      nextRankDR: 2700,
+      prevRankDR: 2000,
+      progress: Math.round(((dr - 2000) / 700) * 100)
+    };
+  } else if (dr < 3500) {
+    return {
+      rank: 'ELITE',
+      color: '#f3f4f6',
+      badge: 'Elite',
+      emblem: '✦',
+      cssClass: 'rank-elite',
+      nextRank: 'APEX',
+      nextRankDR: 3500,
+      prevRankDR: 2700,
+      progress: Math.round(((dr - 2700) / 800) * 100)
+    };
+  } else if (dr < 4500) {
+    return {
+      rank: 'APEX',
+      color: '#c084fc',
+      badge: 'Apex',
+      emblem: '💎',
+      cssClass: 'rank-apex',
+      nextRank: 'LEGEND',
+      nextRankDR: 4500,
+      prevRankDR: 3500,
+      progress: Math.round(((dr - 3500) / 1000) * 100)
+    };
+  } else {
+    return {
+      rank: 'LEGEND',
+      color: '#ffffff',
+      badge: 'Legend',
+      emblem: '👑',
+      cssClass: 'rank-legend',
+      nextRank: 'MAX RANK',
+      nextRankDR: 5000,
+      prevRankDR: 4500,
+      progress: 100
+    };
+  }
+}
+
+function adjustDR(amount, description) {
+  if (!state.auth.user) return;
+  const oldDR = state.auth.user.dr || 1000;
+  const newDR = Math.max(0, oldDR + amount);
+  state.auth.user.dr = newDR;
+
+  // Track history delta
+  if (!state.auth.user.recentDRChanges) state.auth.user.recentDRChanges = [];
+  state.auth.user.recentDRChanges.unshift({
+    action: description,
+    delta: amount,
+    date: 'Today'
+  });
+  if (state.auth.user.recentDRChanges.length > 15) {
+    state.auth.user.recentDRChanges.pop();
+  }
+
+  // Update daily chart array
+  const todayStr = todayKey();
+  if (!state.auth.user.historyDR) state.auth.user.historyDR = [];
+  const existingIdx = state.auth.user.historyDR.findIndex(h => h.date === todayStr);
+  if (existingIdx !== -1) {
+    state.auth.user.historyDR[existingIdx].dr = newDR;
+  } else {
+    state.auth.user.historyDR.push({ date: todayStr, dr: newDR });
+    if (state.auth.user.historyDR.length > 90) {
+      state.auth.user.historyDR.shift();
+    }
+  }
+
+  // Check for rank change
+  const oldRankInfo = getRankDetails(oldDR);
+  const newRankInfo = getRankDetails(newDR);
+  
+  if (oldRankInfo.rank !== newRankInfo.rank) {
+    const isPromo = newDR > oldDR;
+    showRankChangeAlert(isPromo, oldRankInfo.badge, newRankInfo.badge);
+  }
+
+  saveToStorage();
+  
+  // Refresh home page dashboard & profile if active
+  if (state.currentScreen === 'screen-dashboard') {
+    onEnterDashboard();
+  }
+}
+
+function showRankChangeAlert(isPromo, oldRank, newRank) {
+  const overlay = document.createElement('div');
+  overlay.className = 'rank-popup-overlay';
+  overlay.id = 'rank-change-popup';
+  
+  const content = document.createElement('div');
+  content.className = 'rank-popup-content';
+  
+  const title = document.createElement('h2');
+  title.className = 'rank-popup-title';
+  title.style.background = isPromo 
+    ? 'linear-gradient(135deg, #10b981, #34d399)' 
+    : 'linear-gradient(135deg, #ef4444, #f43f5e)';
+  title.style.webkitBackgroundClip = 'text';
+  title.style.webkitTextFillColor = 'transparent';
+  title.textContent = isPromo ? '🏆 Rank Up!' : '⚠ Rank Demoted';
+  
+  const subtitle = document.createElement('p');
+  subtitle.className = 'rank-popup-subtitle';
+  subtitle.textContent = isPromo 
+    ? `You have climbed to ${newRank}. Identity reinforced.`
+    : `You have dropped to ${newRank}. Protect your consistency.`;
+    
+  const badgeContainer = document.createElement('div');
+  badgeContainer.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:20px; margin:30px 0;';
+  
+  const oldBadge = document.createElement('div');
+  oldBadge.style.cssText = 'font-size:16px; opacity:0.5; padding:8px 16px; border-radius:12px; border:1px solid var(--border);';
+  oldBadge.textContent = oldRank;
+  
+  const arrow = document.createElement('span');
+  arrow.style.cssText = 'font-size:24px; color:var(--text-3);';
+  arrow.textContent = '→';
+  
+  const newBadge = document.createElement('div');
+  newBadge.style.cssText = 'font-size:20px; font-weight:800; padding:10px 20px; border-radius:16px; border:2px solid var(--accent); box-shadow:0 0 20px var(--accent-glow);';
+  newBadge.textContent = newRank;
+  
+  badgeContainer.appendChild(oldBadge);
+  badgeContainer.appendChild(arrow);
+  badgeContainer.appendChild(newBadge);
+  
+  const dismissBtn = document.createElement('button');
+  dismissBtn.className = 'primary-btn';
+  dismissBtn.style.cssText = 'margin:20px auto 0; width:150px;';
+  dismissBtn.textContent = 'Acknowledge';
+  dismissBtn.onclick = () => {
+    playSound('tap');
+    overlay.classList.remove('visible');
+    setTimeout(() => overlay.remove(), 500);
+  };
+  
+  content.appendChild(title);
+  content.appendChild(subtitle);
+  content.appendChild(badgeContainer);
+  content.appendChild(dismissBtn);
+  overlay.appendChild(content);
+  
+  const viewport = el('app-viewport');
+  if (viewport) {
+    viewport.appendChild(overlay);
+    setTimeout(() => {
+      overlay.classList.add('visible');
+      playSound(isPromo ? 'chime' : 'tick');
+    }, 100);
+  }
+}
+
+function applyTheme(themeName) {
+  if (!themeName) themeName = 'deep-indigo';
+  if (state.auth.user) {
+    state.auth.user.selectedTheme = themeName;
+  }
+  const root = document.documentElement;
+  
+  const themes = {
+    'deep-indigo': { accent: '#6366f1', violet: '#4f46e5' },
+    'elite-green': { accent: '#10b981', violet: '#059669' },
+    'blue-silver': { accent: '#0284c7', violet: '#64748b' },
+    'forest-stone': { accent: '#22c55e', violet: '#78716c' },
+    'slate-blue': { accent: '#3b82f6', violet: '#475569' },
+    'dusty-rose': { accent: '#ec4899', violet: '#f43f5e' }
+  };
+  
+  const selected = themes[themeName] || themes['deep-indigo'];
+  
+  root.style.setProperty('--accent', selected.accent);
+  root.style.setProperty('--accent-dim', hexToRgbA(selected.accent, 0.15));
+  root.style.setProperty('--accent-glow', hexToRgbA(selected.accent, 0.3));
+  root.style.setProperty('--violet', selected.violet);
+  root.style.setProperty('--violet-dim', hexToRgbA(selected.violet, 0.15));
+  root.style.setProperty('--violet-glow', hexToRgbA(selected.violet, 0.3));
+}
+
+function hexToRgbA(hex, alpha) {
+  let c;
+  if (/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)) {
+    c = hex.substring(1).split('');
+    if (c.length == 3) {
+      c = [c[0], c[0], c[1], c[1], c[2], c[2]];
+    }
+    c = '0x' + c.join('');
+    return 'rgba(' + [(c >> 16) & 255, (c >> 8) & 255, c & 255].join(',') + ',' + alpha + ')';
+  }
+  return `rgba(139,92,246,${alpha})`;
+}
+
+// ─── SHEET/OVERLAY TRIGGERS ─────────────────────────────────────────────────
+
+function openRankDetails() {
+  playSound('tap');
+  const overlay = el('rank-details-overlay');
+  if (!overlay) return;
+  
+  const user = state.auth.user;
+  const rankInfo = getRankDetails(user.dr || 1000);
+  
+  el('rank-det-emblem').textContent = rankInfo.emblem;
+  el('rank-det-name').textContent = rankInfo.badge;
+  el('rank-det-dr').textContent = `${user.dr || 0} DR`;
+  el('rank-det-next').textContent = rankInfo.nextRank;
+  
+  const progressBar = el('rank-det-progress-bar');
+  if (progressBar) progressBar.style.width = `${rankInfo.progress}%`;
+  el('rank-det-progress-lbl').textContent = `${rankInfo.progress}% To ${rankInfo.nextRank}`;
+  el('rank-det-bar-desc').textContent = `${rankInfo.badge} ✦ ${user.dr} / ${rankInfo.nextRankDR} DR`;
+  
+  // Populate delta logs
+  const listEl = el('rank-det-delta-list');
+  if (listEl) {
+    listEl.innerHTML = '';
+    const changes = user.recentDRChanges || [];
+    if (changes.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-3);">No recent rating changes.</div>`;
+    } else {
+      changes.slice(0, 5).forEach(c => {
+        const row = document.createElement('div');
+        row.className = `delta-row ${c.delta >= 0 ? 'gain' : 'loss'}`;
+        
+        const isGain = c.delta >= 0;
+        row.innerHTML = `
+          <div>
+            <span style="font-size:13px; font-weight:700; color:var(--text-1);">${c.action}</span>
+            <span style="font-size:10px; color:var(--text-3); display:block; margin-top:2px;">${c.date}</span>
+          </div>
+          <span style="font-size:14px; font-weight:800; color:${isGain ? 'var(--mint)' : 'var(--rose)'};">${isGain ? '+' : ''}${c.delta}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+  }
+  
+  el('rank-det-best-streak').textContent = `${user.bestStreak || 14} Days`;
+  el('rank-det-fastest-climb').textContent = user.fastestClimb || 'Builder → Titan in 47 Days';
+  
+  overlay.classList.remove('hidden');
+  void overlay.offsetWidth;
+  overlay.classList.add('visible');
+  
+  // Render graph
+  setTimeout(() => drawRankHistoryChart('rank-details-chart', user.historyDR || []), 250);
+}
+
+function closeRankDetails() {
+  playSound('tap');
+  const overlay = el('rank-details-overlay');
+  if (overlay) {
+    overlay.classList.remove('visible');
+    setTimeout(() => overlay.classList.add('hidden'), 350);
+  }
+}
+
+function drawRankHistoryChart(canvasId, historyData) {
+  const canvas = el(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  
+  const W = rect.width;
+  const H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+  
+  if (!historyData || historyData.length === 0) return;
+  
+  const data = historyData.slice(-15);
+  const drValues = data.map(d => d.dr);
+  const minVal = Math.max(0, Math.min(...drValues) - 80);
+  const maxVal = Math.max(...drValues) + 80;
+  const range = maxVal - minVal || 100;
+  
+  const padL = 28, padR = 10, padT = 15, padB = 20;
+  const gW = W - padL - padR, gH = H - padT - padB;
+  
+  const pts = data.map((d, i) => ({
+    x: padL + (gW / (data.length - 1)) * i,
+    y: padT + gH - ((d.dr - minVal) / range) * gH
+  }));
+  
+  const grad = ctx.createLinearGradient(0, padT, 0, padT + gH);
+  const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
+  grad.addColorStop(0, hexToRgbA(accentColor, 0.25));
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, padT + gH);
+  pts.forEach((p, i) => {
+    if (i === 0) ctx.lineTo(p.x, p.y);
+    else {
+      const cx = (pts[i-1].x + p.x) / 2;
+      ctx.bezierCurveTo(cx, pts[i-1].y, cx, p.y, p.x, p.y);
+    }
+  });
+  ctx.lineTo(pts[pts.length - 1].x, padT + gH);
+  ctx.closePath();
+  ctx.fill();
+  
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else {
+      const cx = (pts[i-1].x + p.x) / 2;
+      ctx.bezierCurveTo(cx, pts[i-1].y, cx, p.y, p.x, p.y);
+    }
+  });
+  ctx.stroke();
+  
+  ctx.fillStyle = 'var(--text-3)';
+  ctx.font = '8px var(--font-2)';
+  ctx.textAlign = 'right';
+  ctx.fillText(String(Math.round(maxVal)), padL - 4, padT + 4);
+  ctx.fillText(String(Math.round(minVal)), padL - 4, padT + gH);
+}
+
+function openDisciplineAnalytics() {
+  playSound('tap');
+  const sheet = el('discipline-analytics-sheet');
+  const backdrop = el('discipline-analytics-backdrop');
+  if (!sheet) return;
+  
+  sheet.classList.remove('hidden');
+  if (backdrop) {
+    backdrop.classList.remove('hidden');
+    backdrop.classList.add('visible');
+  }
+  setTimeout(() => sheet.classList.add('open'), 10);
+  
+  // Render history graphs
+  const score = calculateDisciplineScore() || 85;
+  el('da-score-val').textContent = score;
+  
+  // Render 30-day and 90-day mock canvas graphs
+  setTimeout(() => {
+    drawStaticGraph('da-30d-chart', 30);
+    drawStaticGraph('da-90d-chart', 90);
+  }, 300);
+}
+
+function closeDisciplineAnalytics() {
+  playSound('tap');
+  const sheet = el('discipline-analytics-sheet');
+  const backdrop = el('discipline-analytics-backdrop');
+  if (sheet) {
+    sheet.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('visible');
+    setTimeout(() => {
+      sheet.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }, 300);
+  }
+}
+
+function drawStaticGraph(canvasId, daysCount) {
+  const canvas = el(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  
+  const W = rect.width;
+  const H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+  
+  const scores = [];
+  let currentVal = 70;
+  for (let i = 0; i < daysCount; i++) {
+    currentVal = Math.min(100, Math.max(45, currentVal + Math.sin(i / 2) * 5 + (Math.random() - 0.45) * 6));
+    scores.push(Math.round(currentVal));
+  }
+  
+  const padL = 20, padR = 8, padT = 10, padB = 10;
+  const gW = W - padL - padR, gH = H - padT - padB;
+  
+  const pts = scores.map((s, i) => ({
+    x: padL + (gW / (scores.length - 1)) * i,
+    y: padT + gH - ((s - 45) / 55) * gH
+  }));
+  
+  const grad = ctx.createLinearGradient(0, padT, 0, padT + gH);
+  grad.addColorStop(0, 'rgba(16, 185, 129, 0.18)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, padT + gH);
+  pts.forEach((p, i) => {
+    if (i === 0) ctx.lineTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.lineTo(pts[pts.length - 1].x, padT + gH);
+  ctx.closePath();
+  ctx.fill();
+  
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.stroke();
+  
+  ctx.fillStyle = 'var(--text-3)';
+  ctx.font = '8px var(--font-2)';
+  ctx.fillText('100', 4, padT + 6);
+  ctx.fillText('50', 4, padT + gH);
+}
+
+function openActivityAnalytics() {
+  playSound('tap');
+  const sheet = el('activity-analytics-sheet');
+  const backdrop = el('activity-analytics-backdrop');
+  if (!sheet) return;
+  
+  sheet.classList.remove('hidden');
+  if (backdrop) {
+    backdrop.classList.remove('hidden');
+    backdrop.classList.add('visible');
+  }
+  setTimeout(() => sheet.classList.add('open'), 10);
+  
+  // Render steps details
+  updateActivityDetails();
+}
+
+function closeActivityAnalytics() {
+  playSound('tap');
+  const sheet = el('activity-analytics-sheet');
+  const backdrop = el('activity-analytics-backdrop');
+  if (sheet) {
+    sheet.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('visible');
+    setTimeout(() => {
+      sheet.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }, 300);
+  }
+}
+
+function updateActivityDetails() {
+  const n = state.nutrition;
+  el('aa-steps-val').textContent = String(n.loggedSteps || 0);
+  el('aa-steps-target').textContent = String(n.targetSteps || 10000);
+  el('aa-dist-val').textContent = `${(n.distanceKm || 0).toFixed(1)} km`;
+  el('aa-floors-val').textContent = String(n.floorsClimbed || 0);
+  el('aa-calories-val').textContent = `${n.walkingCalories || 0} kcal`;
+  
+  const stepGoalInput = el('aa-goal-input');
+  if (stepGoalInput) stepGoalInput.value = n.targetSteps || 10000;
+  
+  setTimeout(() => {
+    drawStaticGraph('aa-week-chart', 7);
+    drawStaticGraph('aa-month-chart', 30);
+  }, 300);
+}
+
+function changeStepsGoal() {
+  const input = el('aa-goal-input');
+  if (!input) return;
+  const val = +input.value;
+  if (!isNaN(val) && val > 0) {
+    state.nutrition.targetSteps = val;
+    updateActivityDetails();
+    if (state.currentScreen === 'screen-dashboard') {
+      onEnterDashboard();
+    }
+    saveToStorage();
+    showSaveSuccessFeedback('Steps Goal Updated!');
+  }
+}
+
+function addMockSteps() {
+  playSound('chime');
+  const n = state.nutrition;
+  const oldSteps = n.loggedSteps || 0;
+  n.loggedSteps = oldSteps + 1200;
+  
+  // Re-scale distance & calories
+  n.distanceKm = +(n.loggedSteps * 0.00072).toFixed(1);
+  n.walkingCalories = Math.round(n.loggedSteps * 0.038);
+  
+  updateActivityDetails();
+  
+  // Check steps goal achievement
+  if (n.loggedSteps >= n.targetSteps && !state.stepsGoalHitToday) {
+    state.stepsGoalHitToday = true;
+    adjustDR(7, 'Steps Goal Hit');
+  }
+  
+  if (state.currentScreen === 'screen-dashboard') {
+    onEnterDashboard();
+  }
+  saveToStorage();
+}
+
+function openBurnAnalytics() {
+  playSound('tap');
+  const sheet = el('burn-analytics-sheet');
+  const backdrop = el('burn-analytics-backdrop');
+  if (!sheet) return;
+  
+  sheet.classList.remove('hidden');
+  if (backdrop) {
+    backdrop.classList.remove('hidden');
+    backdrop.classList.add('visible');
+  }
+  setTimeout(() => sheet.classList.add('open'), 10);
+  
+  const n = state.nutrition;
+  const totalActiveBurn = (n.walkingCalories || 312) + (n.gymCalories || 350) + (n.activityCalories || 120);
+  
+  el('ba-gym-val').textContent = `${n.gymCalories || 0} kcal`;
+  el('ba-steps-val').textContent = `${n.walkingCalories || 0} kcal`;
+  el('ba-act-val').textContent = `${n.activityCalories || 0} kcal`;
+  el('ba-total-val').textContent = `${totalActiveBurn} kcal`;
+  el('ba-target-val').textContent = `${n.totalBurnTarget || 700} kcal`;
+  
+  const goalInput = el('ba-goal-input');
+  if (goalInput) goalInput.value = n.totalBurnTarget || 700;
+  
+  setTimeout(() => {
+    drawStaticGraph('ba-week-chart', 7);
+    drawStaticGraph('ba-month-chart', 30);
+  }, 300);
+}
+
+function closeBurnAnalytics() {
+  playSound('tap');
+  const sheet = el('burn-analytics-sheet');
+  const backdrop = el('burn-analytics-backdrop');
+  if (sheet) {
+    sheet.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('visible');
+    setTimeout(() => {
+      sheet.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }, 300);
+  }
+}
+
+function changeBurnGoal() {
+  const input = el('ba-goal-input');
+  if (!input) return;
+  const val = +input.value;
+  if (!isNaN(val) && val > 0) {
+    state.nutrition.totalBurnTarget = val;
+    el('ba-target-val').textContent = `${val} kcal`;
+    if (state.currentScreen === 'screen-dashboard') {
+      onEnterDashboard();
+    }
+    saveToStorage();
+    showSaveSuccessFeedback('Burn Goal Updated!');
+  }
+}
+

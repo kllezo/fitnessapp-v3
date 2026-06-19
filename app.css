@@ -3927,5 +3927,406 @@ body.light-theme .sheet-container {
   transition: stroke-dashoffset 0.6s cubic-bezier(0.1,0.8,0.2,1), stroke 0.4s ease;
 }
 
+/* ══════════════════════════════════════
+   AURA V3 Layout & Rank CSS Extensions
+   ══════════════════════════════════════ */
+
+/* Home Page Hero Two Rings Layout */
+.hero-rings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 0 8px;
+}
+.hero-ring-wrapper {
+  flex: 1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease;
+  box-shadow: 0 8px 24px -8px rgba(0,0,0,0.4);
+}
+.hero-ring-wrapper:hover {
+  border-color: var(--accent);
+}
+.hero-ring-wrapper:active {
+  transform: scale(0.97);
+}
+.ring-svg-sm {
+  width: 90px;
+  height: 90px;
+  transform: rotate(-90deg);
+  margin-bottom: 8px;
+}
+.ring-bg-sm {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.04);
+  stroke-width: 7;
+}
+.ring-prog-sm {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 276.46;
+  transition: stroke-dashoffset 1.2s var(--ease);
+}
+.ring-center-text {
+  position: absolute;
+  top: 61px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ring-val-sm {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-1);
+  letter-spacing: -0.02em;
+}
+.ring-lbl-sm {
+  font-size: 9px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* Stats Row */
+.stats-row {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.stat-card-sm {
+  flex: 1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+}
+.stat-card-sm:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.stat-card-sm:active {
+  transform: scale(0.95);
+}
+.stat-val-sm {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-1);
+  display: block;
+}
+.stat-lbl-sm {
+  font-size: 8px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+  display: block;
+}
+
+/* Daily Burn Bar */
+.daily-burn-container {
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.daily-burn-container:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.daily-burn-container:active {
+  transform: scale(0.98);
+}
+.db-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.db-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.db-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+.db-bar-track {
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.db-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), #f59e0b);
+  transition: width 0.8s var(--ease);
+}
+
+/* Today's Mission */
+.todays-mission-card {
+  background: linear-gradient(135deg, var(--surface-2), rgba(245, 158, 11, 0.03));
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tm-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tm-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #fb923c;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.tm-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-1);
+  margin-top: 2px;
+}
+.tm-meta {
+  font-size: 11px;
+  color: var(--text-2);
+}
+.tm-start-btn {
+  background: linear-gradient(135deg, var(--accent), var(--violet));
+  color: #000;
+  border: none;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: var(--font-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow 0.2s ease;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+}
+.tm-start-btn:active {
+  transform: scale(0.94);
+}
+
+/* AI Coach Note Card */
+.coach-note-card {
+  background: linear-gradient(135deg, var(--surface-2), rgba(139, 92, 246, 0.03));
+  border: 1px dashed var(--border-2);
+  border-radius: 20px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cnc-icon {
+  font-size: 22px;
+}
+.cnc-body {
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+  font-style: italic;
+}
+
+/* Rank Glow and Badge Styles */
+.rank-badge-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+.rank-badge-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-spring);
+  border: 1px solid transparent;
+  user-select: none;
+}
+.rank-badge-btn:active {
+  transform: scale(0.95);
+}
+
+/* Rank Custom Styling Presets */
+.rank-recruit { background: rgba(100, 116, 139, 0.12); color: #94a3b8; border-color: rgba(100, 116, 139, 0.2); }
+.rank-initiate { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.2); }
+.rank-builder { background: rgba(180, 83, 9, 0.12); color: #f59e0b; border-color: rgba(180, 83, 9, 0.2); }
+.rank-warrior { background: rgba(220, 38, 38, 0.12); color: #ef4444; border-color: rgba(220, 38, 38, 0.2); }
+.rank-athlete { background: rgba(14, 165, 233, 0.12); color: #38bdf8; border-color: rgba(14, 165, 233, 0.2); }
+.rank-titan { background: rgba(234, 179, 8, 0.15); color: #facc15; border-color: rgba(234, 179, 8, 0.35); box-shadow: 0 0 10px rgba(234, 179, 8, 0.1); }
+.rank-elite { background: rgba(243, 244, 246, 0.1); color: #f3f4f6; border-color: rgba(243, 244, 246, 0.25); box-shadow: 0 0 12px rgba(243, 244, 246, 0.15); }
+.rank-apex { background: rgba(139, 92, 246, 0.15); color: #c084fc; border-color: rgba(139, 92, 246, 0.35); box-shadow: 0 0 16px var(--violet-glow); }
+
+/* Legend Rank (Black & White Animated) */
+.rank-legend {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+  animation: legendGlow 3s infinite alternate;
+}
+@keyframes legendGlow {
+  0% { box-shadow: 0 0 6px rgba(255, 255, 255, 0.2), inset 0 0 2px rgba(255,255,255,0.2); border-color: #555; }
+  100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.65), inset 0 0 8px rgba(255,255,255,0.4); border-color: #fff; }
+}
+
+/* Rank Details & Sheets Overlays */
+.rank-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.4s var(--ease);
+}
+.rank-overlay.visible {
+  transform: translateY(0);
+}
+.rank-emblem-large {
+  font-size: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24px 0 12px;
+  animation: floatEmblem 4s ease-in-out infinite;
+}
+@keyframes floatEmblem {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.03); }
+}
+
+.delta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.delta-row {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.delta-row.gain { border-color: rgba(16, 185, 129, 0.15); }
+.delta-row.loss { border-color: rgba(244, 63, 94, 0.15); }
+
+/* Onboarding Step 9 calibration layouts */
+.ob-theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ob-theme-card {
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all var(--dur-fast) ease;
+}
+.ob-theme-card:hover {
+  border-color: rgba(255,255,255,0.15);
+}
+.ob-theme-card.selected {
+  background: var(--surface-3);
+  border-color: var(--accent);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+.theme-dot-row {
+  display: flex;
+  gap: 4px;
+}
+.theme-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* Rank Promotion Alert Pop-ups */
+.rank-popup-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.rank-popup-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rank-popup-content {
+  transform: scale(0.7);
+  transition: transform 0.5s var(--ease-spring);
+}
+.rank-popup-overlay.visible .rank-popup-content {
+  transform: scale(1);
+}
+.rank-popup-title {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.rank-popup-subtitle {
+  font-size: 14px;
+  color: var(--text-2);
+  margin-bottom: 24px;
+}
+
 
 

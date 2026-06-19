@@ -826,6 +826,86 @@
               </div>
             </div>
           </div>
+
+          <!-- Step 9: Calibration Results & Theme Selector -->
+          <div class="ob-step" id="ob-step-9">
+            <div class="ob-step-inner" style="display:flex; flex-direction:column; gap:14px; overflow-y:auto; max-height:100%;">
+              <p class="ob-eyebrow">Calibration complete</p>
+              <h2 class="ob-title" style="margin-bottom:2px;">AURA Calibration</h2>
+              <p class="ob-hint" style="margin-bottom:4px;">Your profile has been synchronized with the AURA Core Engine.</p>
+
+              <!-- Metrics Summary -->
+              <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:20px; padding:14px 16px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div style="display:flex; flex-direction:column; gap:2px;">
+                  <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase;">BMI Rating</span>
+                  <span style="font-size:16px; font-weight:800; color:var(--text-1);" id="ob-res-bmi">--</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:2px;">
+                  <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase;">BMR Estimate</span>
+                  <span style="font-size:16px; font-weight:800; color:var(--text-1);" id="ob-res-bmr">--</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:2px;">
+                  <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Target Calories</span>
+                  <span style="font-size:16px; font-weight:800; color:var(--accent);" id="ob-res-cal">--</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:2px;">
+                  <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Daily Protein</span>
+                  <span style="font-size:16px; font-weight:800; color:var(--mint);" id="ob-res-prot">--</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:2px; grid-column: span 2; border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+                  <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Discipline Baseline Rating</span>
+                  <span style="font-size:16px; font-weight:800; color:#fb923c;" id="ob-res-dr">--</span>
+                </div>
+              </div>
+
+              <!-- Theme Selector -->
+              <p class="ob-hint" style="font-weight:700; margin-top:8px; color:var(--text-1); font-family:var(--font-2); text-transform:uppercase; letter-spacing:0.05em; font-size:10px;">Select Global OS Theme</p>
+              <div class="ob-theme-grid" id="ob-theme-grid">
+                <div class="ob-theme-card selected" data-theme="deep-indigo">
+                  <span style="font-size:12px; font-weight:700; color:var(--text-1);">Deep Indigo</span>
+                  <div class="theme-dot-row">
+                    <span class="theme-dot" style="background:#6366f1;"></span>
+                    <span class="theme-dot" style="background:#4f46e5;"></span>
+                  </div>
+                </div>
+                <div class="ob-theme-card" data-theme="elite-green">
+                  <span style="font-size:12px; font-weight:700; color:var(--text-1);">Elite Green</span>
+                  <div class="theme-dot-row">
+                    <span class="theme-dot" style="background:#10b981;"></span>
+                    <span class="theme-dot" style="background:#059669;"></span>
+                  </div>
+                </div>
+                <div class="ob-theme-card" data-theme="blue-silver">
+                  <span style="font-size:12px; font-weight:700; color:var(--text-1);">Blue &amp; Silver</span>
+                  <div class="theme-dot-row">
+                    <span class="theme-dot" style="background:#0284c7;"></span>
+                    <span class="theme-dot" style="background:#64748b;"></span>
+                  </div>
+                </div>
+                <div class="ob-theme-card" data-theme="forest-stone">
+                  <span style="font-size:12px; font-weight:700; color:var(--text-1);">Forest &amp; Stone</span>
+                  <div class="theme-dot-row">
+                    <span class="theme-dot" style="background:#22c55e;"></span>
+                    <span class="theme-dot" style="background:#78716c;"></span>
+                  </div>
+                </div>
+                <div class="ob-theme-card" data-theme="slate-blue">
+                  <span style="font-size:12px; font-weight:700; color:var(--text-1);">Slate Blue</span>
+                  <div class="theme-dot-row">
+                    <span class="theme-dot" style="background:#3b82f6;"></span>
+                    <span class="theme-dot" style="background:#475569;"></span>
+                  </div>
+                </div>
+                <div class="ob-theme-card" data-theme="dusty-rose">
+                  <span style="font-size:12px; font-weight:700; color:var(--text-1);">Dusty Rose</span>
+                  <div class="theme-dot-row">
+                    <span class="theme-dot" style="background:#ec4899;"></span>
+                    <span class="theme-dot" style="background:#f43f5e;"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="ob-footer">
@@ -928,91 +1008,68 @@
               <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
               <span class="notif-badge hidden">3</span>
             </button>
-            <div class="active-badge" id="dashboard-recovery-state">ACTIVE</div>
+            <div class="rank-badge-btn" id="dashboard-rank-badge" style="cursor:pointer; display:flex; align-items:center; gap:4px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; background:var(--accent-dim); border:1px solid var(--accent); padding:4px 10px; border-radius:12px; color:var(--text-1);" onclick="openRankDetails()">RECRUIT</div>
           </div>
         </div>
 
         <div class="screen-scroll">
-          <!-- Readiness Ring -->
-          <div class="ring-container">
-            <svg class="ring-svg" viewBox="0 0 160 160">
-              <defs>
-                <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#8b5cf6"/>
-                  <stop offset="100%" stop-color="#10b981"/>
-                </linearGradient>
-              </defs>
-              <circle class="ring-bg" cx="80" cy="80" r="68"/>
-              <circle class="ring-prog" id="ring-prog" cx="80" cy="80" r="68"/>
-            </svg>
-            <div class="ring-text">
-              <span class="ring-val" id="ring-val">—</span>
-              <span class="ring-lbl">Readiness</span>
+          <!-- Dual Rings Hero -->
+          <div class="dual-rings-container" style="display: flex; justify-content: space-around; align-items: center; margin: 16px 0; gap: 16px;">
+            <!-- Discipline Ring -->
+            <div class="ring-wrapper" id="discipline-ring-btn" style="flex: 1; position: relative; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center;" onclick="openDisciplineAnalytics()">
+              <svg viewBox="0 0 100 100" style="width: 100px; height: 100px;">
+                <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.04)" stroke-width="6" fill="none"/>
+                <circle id="discipline-ring-fill" cx="50" cy="50" r="42" stroke="var(--accent)" stroke-width="6" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" stroke-linecap="round" transform="rotate(-90 50 50)" style="transition: stroke-dashoffset 0.6s ease;"/>
+              </svg>
+              <div style="position: absolute; top: 32px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-3); letter-spacing: 0.05em; font-family: var(--font-2);">DR</div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-2); margin-top: 8px;">Discipline</div>
+            </div>
+
+            <!-- Steps Ring -->
+            <div class="ring-wrapper" id="steps-ring-btn" style="flex: 1; position: relative; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center;" onclick="openActivityAnalytics()">
+              <svg viewBox="0 0 100 100" style="width: 100px; height: 100px;">
+                <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.04)" stroke-width="6" fill="none"/>
+                <circle id="steps-ring-fill" cx="50" cy="50" r="42" stroke="var(--mint)" stroke-width="6" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" stroke-linecap="round" transform="rotate(-90 50 50)" style="transition: stroke-dashoffset 0.6s ease;"/>
+              </svg>
+              <div style="position: absolute; top: 32px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-3); letter-spacing: 0.05em; font-family: var(--font-2);">STEPS</div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-2); margin-top: 8px;">Daily Steps</div>
             </div>
           </div>
 
-          <!-- Advice Card -->
-          <div class="advice-card" id="advice-card">
-            <p class="advice-title" id="advice-title">System Diagnostic</p>
-            <p class="advice-body" id="advice-body">Complete your daily sync to receive today's readiness assessment.</p>
-          </div>
-
-          <!-- AURA Consistency Index Card (moved from Socials) -->
-          <div class="discipline-card" style="background:linear-gradient(135deg, var(--surface-2), var(--violet-dim)); border:1.5px solid rgba(139,92,246,0.35); border-radius:24px; padding:20px; display:flex; flex-direction:column; gap:14px; margin-top:12px; margin-bottom:12px; position:relative; overflow:hidden;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <div>
-                <span style="font-size:10px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.12em; font-family:var(--font-2);">AURA Consistency Index</span>
-                <p style="font-size:36px; font-weight:900; color:var(--text-1); margin-top:4px;" id="discipline-score-val">—</p>
-              </div>
-              <span class="discipline-tag" id="discipline-status-tag" style="background:var(--surface-3); color:var(--text-2); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; padding:4px 10px; border-radius:12px;">Syncing</span>
+          <!-- Stats Row Grid -->
+          <div class="stats-row-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 12px 0;">
+            <div class="stat-card" style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; cursor: default;">
+              <div style="font-size: 16px; margin-bottom: 2px;">🔥</div>
+              <div style="font-size: 13px; font-weight: 800; color: var(--text-1);" id="stat-streak-val">-- days</div>
+              <div style="font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;">Streak</div>
             </div>
-            <!-- Mini metrics -->
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:8px;border-radius:12px;text-align:center;">
-                <span style="font-size:16px;font-weight:800;color:var(--text-1);display:block;" id="acc-streak-val">4</span>
-                <span style="font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;">Day Streak</span>
-              </div>
-              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:8px;border-radius:12px;text-align:center;">
-                <span style="font-size:16px;font-weight:800;color:var(--mint);display:block;" id="acc-weekly-val">5/7</span>
-                <span style="font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;">Weekly</span>
-              </div>
-              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:8px;border-radius:12px;text-align:center;">
-                <span style="font-size:16px;font-weight:800;color:var(--violet);display:block;" id="acc-reliability-val">A+</span>
-                <span style="font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;">Reliability</span>
-              </div>
+            <div class="stat-card" id="stat-inbox-btn" style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;" onclick="openInbox()">
+              <div style="font-size: 16px; margin-bottom: 2px;">📥</div>
+              <div style="font-size: 13px; font-weight: 800; color: var(--text-1);" id="stat-inbox-val">-- msgs</div>
+              <div style="font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;">Inbox</div>
+            </div>
+            <div class="stat-card" style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; cursor: default;">
+              <div style="font-size: 16px; margin-bottom: 2px;">🍗</div>
+              <div style="font-size: 13px; font-weight: 800; color: var(--text-1);" id="stat-protein-val">--g</div>
+              <div style="font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;">Protein</div>
             </div>
           </div>
 
-          <!-- Progression Charts (moved from Socials) -->
-          <div class="chart-card" style="margin-bottom:16px;">
-            <div class="chart-top">
-              <span class="chart-lbl">Past 7 Days Discipline</span>
-              <span class="chart-avg" id="chart-avg">— avg</span>
+          <!-- Daily Burn Bar -->
+          <div class="burn-bar-container" id="burn-bar-btn" style="cursor: pointer; display: flex; flex-direction: column; gap: 6px; margin: 16px 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px;" onclick="openBurnAnalytics()">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em;">
+              <span>Daily Burn</span>
+              <span id="burn-bar-text" style="color: var(--text-1); font-weight: 800;">-- / -- kcal</span>
             </div>
-            <canvas id="discipline-chart" class="chart-canvas" style="height:100px;"></canvas>
+            <div class="burn-progress-track" style="height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; width: 100%;">
+              <div class="burn-progress-fill" id="burn-bar-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); border-radius: 3px; transition: width 0.3s ease;"></div>
+            </div>
           </div>
 
-          <!-- Today's AURA Guidance Panel -->
-          <div class="guidance-card" id="guidance-card" style="background:var(--surface-2); border:1px solid var(--border); border-radius:20px; padding:16px; margin-top:12px; display:none; flex-direction:column; gap:12px;">
-            <p style="font-size:12px; font-weight:700; color:var(--violet); text-transform:uppercase; letter-spacing:0.05em; margin:0;">Today's AURA Guidance</p>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div style="background:var(--surface-3); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:2px;">
-                <span style="font-size:10px; color:var(--text-3); font-weight:600;">READINESS</span>
-                <span id="guidance-readiness" style="font-size:16px; font-weight:800; color:var(--text-1);">--</span>
-              </div>
-              <div style="background:var(--surface-3); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:2px;">
-                <span style="font-size:10px; color:var(--text-3); font-weight:600;">RECOMMENDATION</span>
-                <span id="guidance-recommendation" style="font-size:13px; font-weight:800; color:var(--text-1);">--</span>
-              </div>
-              <div style="background:var(--surface-3); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:2px;">
-                <span style="font-size:10px; color:var(--text-3); font-weight:600;">RECOVERY</span>
-                <span id="guidance-recovery" style="font-size:13px; font-weight:800; color:var(--text-1);">--</span>
-              </div>
-              <div style="background:var(--surface-3); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:2px;">
-                <span style="font-size:10px; color:var(--text-3); font-weight:600;">PROGRESSION</span>
-                <span id="guidance-progression" style="font-size:13px; font-weight:800; color:var(--text-1);">--</span>
-              </div>
-            </div>
+          <!-- AI Coach Note -->
+          <p class="section-label">AI Coach Note</p>
+          <div class="ai-coach-note-card" style="background: rgba(139,92,246,0.05); border: 1px solid rgba(139,92,246,0.15); border-radius: 16px; padding: 12px 16px; margin-bottom: 12px;">
+            <p style="font-size: 12.5px; color: var(--text-2); font-style: italic; line-height: 1.5; margin: 0;" id="ai-coach-note-text">"Sync system diagnostic to awaken your AI coach."</p>
           </div>
 
           <!-- Today's Why -->
@@ -1067,16 +1124,15 @@
           <div id="pr-feed-panel" style="display:none; background:linear-gradient(135deg, var(--surface-2), rgba(245,158,11,0.04)); border:1.5px solid rgba(245,158,11,0.2); border-radius:24px; padding:18px; margin-top:16px; margin-bottom:4px;"></div>
 
           <!-- Today's Workout Card -->
-          <p class="section-label">Today's Session</p>
-          <div class="today-workout-card" id="today-workout-card">
-            <div class="tw-left">
-              <p class="tw-tag" id="tw-tag">Adaptive Focus</p>
-              <p class="tw-name" id="tw-name">Lower Body</p>
-              <p class="tw-meta" id="tw-meta">4 exercises · ~40 min</p>
+          <!-- Today's Mission -->
+          <p class="section-label">Today's Mission</p>
+          <div class="today-mission-card" id="today-mission-card" style="background: linear-gradient(135deg, var(--surface-2), var(--violet-dim)); border: 1.5px solid rgba(139,92,246,0.25); border-radius: 20px; padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em;" id="mission-tag">Adaptive Focus</span>
+              <p style="font-size: 18px; font-weight: 900; color: var(--text-1); margin: 0;" id="mission-title">Rest Day</p>
+              <span style="font-size: 12px; color: var(--text-3);" id="mission-meta">0 Exercises · -- mins</span>
             </div>
-            <div class="tw-arrow">
-              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
-            </div>
+            <button class="primary-btn" id="mission-start-btn" style="width: auto; padding: 8px 16px; font-size: 12px; font-weight: 800; letter-spacing: 0.05em; border-radius: 12px; margin: 0;">START</button>
           </div>
 
           <!-- Weekly Split Preview -->
@@ -2441,7 +2497,8 @@
           <button class="auth-back-btn" id="chat-back-btn">
             <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
           </button>
-          <span style="font-size:14px; font-weight:800; color:var(--text-1); cursor:pointer;" id="chat-header-name">Partner Chat</span>
+          <span style="font-size:13px; font-weight:800; color:var(--text-1);" id="chat-header-name">Partner Chat</span>
+          <button class="ghost-btn" id="chat-profile-btn" style="width:auto; margin:0; font-size:11px; padding:4px 8px; border:1px solid var(--border); border-radius:10px;">Inspect</button>
         </div>
         <div class="chat-msg-area" id="chat-msg-area">
           <!-- JS Rendered messages -->
@@ -2476,10 +2533,9 @@
           </div>
           <button class="sheet-close" id="add-friend-close" style="width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.05); border:1px solid var(--border); color:var(--text-2); font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
         </div>
-        
-            <input type="text" id="friend-search-input" class="auth-input" placeholder="Enter friend username (e.g. @rohan)" style="font-size:13px; width:100%;">
-            <button class="primary-btn" id="friend-search-confirm" style="margin:0; width:100%;">Search & Add</button>
-          </div>
+        <div class="sheet-scroll" style="padding:16px 20px 40px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:12px;">
+          <input type="text" id="friend-search-input" class="auth-input" placeholder="Enter friend username (e.g. @rohan)" style="font-size:13px; width:100%;">
+          <button class="primary-btn" id="friend-search-confirm" style="margin:0; width:100%;">Search & Add</button>
         </div>
       </div>
 
@@ -2531,6 +2587,238 @@
             </div>
             
             <button class="primary-btn" id="custom-logger-submit-btn" style="width:100%; margin-bottom:40px;">Add Extra Work ✦</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ DISCIPLINE ANALYTICS SHEET ═══ -->
+      <div class="sheet-backdrop hidden" id="discipline-analytics-backdrop" onclick="closeDisciplineAnalytics()" style="z-index: 900;"></div>
+      <div class="bottom-sheet hidden" id="discipline-analytics-sheet" style="z-index: 910;">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <p class="sheet-ex-name" style="font-size:18px; font-weight:700; color:var(--text-1);">Discipline Analytics</p>
+            <span style="font-size:11px; color:var(--text-3); display:inline-block; margin-top:4px;">Deep telemetry of identity and habits</span>
+          </div>
+          <button class="sheet-close" onclick="closeDisciplineAnalytics()">✕</button>
+        </div>
+        <div class="sheet-scroll" style="padding:16px 20px 40px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:16px;">
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:20px; padding:16px; text-align:center;">
+            <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Current Discipline Index</span>
+            <p style="font-size:42px; font-weight:900; color:var(--accent); margin:6px 0;" id="da-score-val">--</p>
+            <p style="font-size:11px; color:var(--text-2);" id="da-status-desc">Identity index is calculated based on daily syncs, workout performance, and macronutrient consistency.</p>
+          </div>
+          
+          <p class="section-label">Discipline History (30 Days)</p>
+          <div class="chart-card" style="margin-bottom:8px;">
+            <canvas id="da-30d-chart" style="height:100px; width:100%;"></canvas>
+          </div>
+
+          <p class="section-label">Long-term Trend (90 Days)</p>
+          <div class="chart-card" style="margin-bottom:8px;">
+            <canvas id="da-90d-chart" style="height:100px; width:100%;"></canvas>
+          </div>
+
+          <p class="section-label">Behavior breakdown</p>
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; color:var(--text-2);">Workout completion:</span>
+              <span style="font-size:12px; font-weight:700; color:var(--mint);">+15 DR</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; color:var(--text-2);">Protein goal hit:</span>
+              <span style="font-size:12px; font-weight:700; color:var(--mint);">+10 DR</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; color:var(--text-2);">Hydration goal hit:</span>
+              <span style="font-size:12px; font-weight:700; color:var(--mint);">+5 DR</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+              <span style="font-size:12px; color:var(--text-2);">Missed Session:</span>
+              <span style="font-size:12px; font-weight:700; color:var(--rose);">-20 DR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ACTIVITY ANALYTICS SHEET ═══ -->
+      <div class="sheet-backdrop hidden" id="activity-analytics-backdrop" onclick="closeActivityAnalytics()" style="z-index: 900;"></div>
+      <div class="bottom-sheet hidden" id="activity-analytics-sheet" style="z-index: 910;">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <p class="sheet-ex-name" style="font-size:18px; font-weight:700; color:var(--text-1);">Activity Analytics</p>
+            <span style="font-size:11px; color:var(--text-3); display:inline-block; margin-top:4px;">Somatic movement & step history</span>
+          </div>
+          <button class="sheet-close" onclick="closeActivityAnalytics()">✕</button>
+        </div>
+        <div class="sheet-scroll" style="padding:16px 20px 40px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:16px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:center;">
+              <span style="font-size:9px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Steps</span>
+              <p style="font-size:20px; font-weight:900; color:var(--text-1); margin-top:4px;" id="aa-steps-val">0</p>
+              <span style="font-size:9px; color:var(--text-3);">Target: <span id="aa-steps-target">10000</span></span>
+            </div>
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:center;">
+              <span style="font-size:9px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Distance</span>
+              <p style="font-size:20px; font-weight:900; color:var(--text-1); margin-top:4px;" id="aa-dist-val">0 km</p>
+              <span style="font-size:9px; color:var(--text-3);">Estimated</span>
+            </div>
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:center;">
+              <span style="font-size:9px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Floors Climbed</span>
+              <p style="font-size:20px; font-weight:900; color:var(--text-1); margin-top:4px;" id="aa-floors-val">0</p>
+              <span style="font-size:9px; color:var(--text-3);">Barometer</span>
+            </div>
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:center;">
+              <span style="font-size:9px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Walking Cal</span>
+              <p style="font-size:20px; font-weight:900; color:var(--text-1); margin-top:4px;" id="aa-calories-val">0 kcal</p>
+              <span style="font-size:9px; color:var(--text-3);">Burn contribution</span>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div style="display:flex; gap:10px; margin-top:4px;">
+            <button class="primary-btn" onclick="addMockSteps()" style="flex:1; margin:0; font-size:12px;">Sync Walk (+1200 steps)</button>
+          </div>
+
+          <p class="section-label" style="margin-top:8px;">Steps Goal Editor</p>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="aa-goal-input" class="auth-input" style="flex:1; font-size:13px;" value="10000" min="1000" step="500">
+            <button class="ghost-btn" onclick="changeStepsGoal()" style="margin:0; font-size:12px; border-color:var(--border);">Save Goal</button>
+          </div>
+
+          <p class="section-label">Weekly Activity Trend</p>
+          <div class="chart-card">
+            <canvas id="aa-week-chart" style="height:100px; width:100%;"></canvas>
+          </div>
+
+          <p class="section-label">Monthly Activity Trend</p>
+          <div class="chart-card">
+            <canvas id="aa-month-chart" style="height:100px; width:100%;"></canvas>
+          </div>
+
+          <!-- Integrations -->
+          <p class="section-label">Connected Integrations</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-2); border:1px solid var(--border); padding:10px 14px; border-radius:14px; opacity:0.8;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:16px;">🍏</span>
+              <span style="font-size:12.5px; font-weight:700; color:var(--text-1);">Apple Health</span>
+            </div>
+            <span style="font-size:11px; color:var(--mint); font-weight:700;">Connected</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-2); border:1px solid var(--border); padding:10px 14px; border-radius:14px; opacity:0.8;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:16px;">🤖</span>
+              <span style="font-size:12.5px; font-weight:700; color:var(--text-1);">Google Fit</span>
+            </div>
+            <span style="font-size:11px; color:var(--text-3); font-weight:700;">Not Linked</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BURN ANALYTICS SHEET ═══ -->
+      <div class="sheet-backdrop hidden" id="burn-analytics-backdrop" onclick="closeBurnAnalytics()" style="z-index: 900;"></div>
+      <div class="bottom-sheet hidden" id="burn-analytics-sheet" style="z-index: 910;">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <p class="sheet-ex-name" style="font-size:18px; font-weight:700; color:var(--text-1);">Burn Analytics</p>
+            <span style="font-size:11px; color:var(--text-3); display:inline-block; margin-top:4px;">Daily energy expenditure</span>
+          </div>
+          <button class="sheet-close" onclick="closeBurnAnalytics()">✕</button>
+        </div>
+        <div class="sheet-scroll" style="padding:16px 20px 40px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:16px;">
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:20px; padding:16px; text-align:center;">
+            <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Total Active Burn</span>
+            <p style="font-size:36px; font-weight:900; color:#fb923c; margin:4px 0;" id="ba-total-val">0 kcal</p>
+            <span style="font-size:10px; color:var(--text-3);">Target: <span id="ba-target-val">700 kcal</span></span>
+          </div>
+
+          <p class="section-label">Burn Breakdown</p>
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="color:var(--text-2); font-size:12.5px;">Gym Session:</span>
+              <span style="font-weight:700; color:var(--text-1);" id="ba-gym-val">0 kcal</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="color:var(--text-2); font-size:12.5px;">Walking:</span>
+              <span style="font-weight:700; color:var(--text-1);" id="ba-steps-val">0 kcal</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="color:var(--text-2); font-size:12.5px;">Daily Activity:</span>
+              <span style="font-weight:700; color:var(--text-1);" id="ba-act-val">0 kcal</span>
+            </div>
+          </div>
+
+          <p class="section-label">Burn Goal Editor</p>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="ba-goal-input" class="auth-input" style="flex:1; font-size:13px;" value="700" min="200" step="50">
+            <button class="ghost-btn" onclick="changeBurnGoal()" style="margin:0; font-size:12px; border-color:var(--border);">Save Goal</button>
+          </div>
+
+          <p class="section-label">Weekly Burn Trend</p>
+          <div class="chart-card">
+            <canvas id="ba-week-chart" style="height:100px; width:100%;"></canvas>
+          </div>
+
+          <p class="section-label">Monthly Burn Trend</p>
+          <div class="chart-card">
+            <canvas id="ba-month-chart" style="height:100px; width:100%;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ RANK DETAILS OVERLAY ═══ -->
+      <div class="rank-overlay hidden" id="rank-details-overlay" style="z-index: 1000; overflow-y: auto;">
+        <div class="profile-header-bar" style="border-bottom:1px solid var(--border);">
+          <button class="auth-back-btn" onclick="closeRankDetails()">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <span style="font-size:14px; font-weight:800; color:var(--text-1);">Identity Rank Details</span>
+          <div style="width:36px;"></div>
+        </div>
+
+        <div style="padding: 20px; display:flex; flex-direction:column; gap:16px;">
+          <div class="rank-emblem-large" id="rank-det-emblem">👤</div>
+          <div style="text-align:center;">
+            <h2 style="font-size:24px; font-weight:900; color:var(--text-1); margin:0;" id="rank-det-name">RECRUIT</h2>
+            <p style="font-size:14px; font-weight:800; color:var(--accent); margin-top:4px;" id="rank-det-dr">100 DR</p>
+          </div>
+
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:18px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-3); font-weight:700; text-transform:uppercase;">
+              <span>Progress To Next Rank</span>
+              <span id="rank-det-next">INITIATE</span>
+            </div>
+            <div style="height:6px; background:var(--surface-3); border-radius:3px; overflow:hidden; margin-top:8px; width:100%;">
+              <div style="height:100%; width:0%; background:var(--accent); border-radius:3px;" id="rank-det-progress-bar"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-2); margin-top:8px;">
+              <span id="rank-det-progress-lbl">0% To Next</span>
+              <span id="rank-det-bar-desc">0 / 200 DR</span>
+            </div>
+          </div>
+
+          <!-- Streaks & stats cards -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:center;">
+              <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Best Streak</span>
+              <p style="font-size:16px; font-weight:900; color:var(--text-1); margin-top:4px;" id="rank-det-best-streak">--</p>
+            </div>
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:center;">
+              <span style="font-size:10px; color:var(--text-3); font-weight:700; text-transform:uppercase;">Fastest Climb</span>
+              <p style="font-size:11.5px; font-weight:900; color:var(--text-1); margin-top:4px;" id="rank-det-fastest-climb">--</p>
+            </div>
+          </div>
+
+          <p class="section-label">Discipline Rating History (15d)</p>
+          <div class="chart-card">
+            <canvas id="rank-details-chart" style="height:120px; width:100%;"></canvas>
+          </div>
+
+          <p class="section-label">Recent Rating Changes</p>
+          <div class="delta-list" id="rank-det-delta-list">
+            <!-- Populated via JS -->
           </div>
         </div>
       </div>

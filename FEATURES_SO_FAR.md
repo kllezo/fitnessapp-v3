@@ -86,6 +86,17 @@ High-fidelity premium components and responsive systems verified working:
 - [x] **Delayed Matching Waiting State**: Premium waiting state with subtle animation, soft loading, and calm messaging explaining compatibility analysis (15 seconds simulated queue wait) to improve perceived quality and reduce server/AI load.
 - [x] **Trust Signals Display**: Mini indicators showing consistency stability, streak reliability, recovery respect, and accountability responsiveness.
 
+### IDENTITY RANK SYSTEM & MISSION CONTROL (AURA V3)
+- [x] **Discipline Rating (DR)**: Integrated a Discipline Rating (DR) system (0 to 5000+ points) mapping to 9 visual ranks (Recruit, Initiate, Builder, Warrior, Athlete, Titan, Elite, Apex, Legend) with custom colors and emblems.
+- [x] **Rank Details Screen**: Large emblems, recent DR change log, monthly trend graph, best streak, and fastest climb indicators.
+- [x] **Demotion & Promotion System**: Dynamic alert pops showing old rank -> new rank transition with custom spring-loaded badge animations and Web Audio chime/haptic chimes.
+- [x] **Home Mission Control**: Side-by-side rings (LEFT: Discipline Ring, RIGHT: Steps Ring), clickable Rank badge header, 3-card Stats Row (Streak, Inbox, Protein), Daily Burn progress bar, Today's Mission action CTA, and AI Coach Notes.
+- [x] **Discipline Analytics**: Detailed sheet tracking score explanation, behavioral breakdown, and 30d/90d Canvas-rendered graphs.
+- [x] **Activity Analytics**: Dedicated sheet tracking steps, distance, floors, walking calories, week/month activity Canvas-rendered trends, and step goals editor with simulated mock walk sync.
+- [x] **Burn Analytics**: Target vs consumed active calories tracker featuring breakdowns for gym, walking, daily activity, and goal configuration.
+- [x] **Calibration Results & Themes (Step 9)**: Generates BMI, BMR, calorie, protein, and DR baseline rating on onboarding completion, and allows selection of 6 global themes (Deep Indigo, Elite Green, Blue & Silver, Forest & Stone, Slate Blue, Dusty Rose) applied in real-time.
+- [x] **Squad & Partner DR Integration**: Leaderboard sorts comparison lists and graph bars by DR. Partner page shows partner rank, DR, weekly change comparison grid, and compatibilities.
+
 ### NOTIFICATION SYSTEM
 - [x] **Notification Icon & Tray**: Minimal indicator in homepage header triggering a clean notification slide-out tray.
 - [x] **Notification Cards**: Includes accountability requests, match accepted, streak reminders, recovery reminders, workout reminders, and discipline milestones.
